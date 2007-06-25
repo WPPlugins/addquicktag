@@ -1,423 +1,261 @@
 <?php
+/*
+Plugin Name: AddQuicktag
+Version: 0.6
+Plugin URI: http://bueltge.de/wp-addquicktags-de-plugin/120
+Description: This plugin make it easy, Quicktags add to the editor. It is possible to ex- and import your Quicktags. Use it <a href="options-general.php?page=addquicktag.php">Options --> Add Quicktags</a> by <a href="http://roel.meurders.nl/" >Roel Meurders</a> and <a href="http://bueltge.de" >Frank Bueltge</a>
+*/
 
-/**
- * Plugin Name: AddQuicktag
- * Plugin URI:  http://bueltge.de/wp-addquicktags-de-plugin/120/
- * Text Domain: addquicktag
- * Domain Path: /languages
- * Description: Allows you to easily add custom Quicktags to the html- and visual-editor.
- * Version:     2.5.1
- * Author:      Frank Bültge
- * Author URI:  http://bueltge.de
- * License:     GPLv2+
- * License URI: ./license.txt
- *
- * Add Quicktag Plugin class
- *
- * @since   2.0.0
- */
-class Add_Quicktag {
+// SCRIPT INFO ///////////////////////////////////////////////////////////////////////////
+/*
+	WP-AddQuicktag for Wordpress is in originally by 
+	(C) 2005 Roel Meurders - GNU General Public License
 
-	/**
-	 * Option key - String
-	 *
-	 * @var string
-	 */
-	static private $option_string = 'rmnlQuicktagSettings';
+	AddQuicktag is an newer version with more functions and worked in WP 2.1
+	(C) 2007 Frank Bueltge
 
-	/**
-	 * Use filter 'addquicktag_pages' for add custom pages
-	 *
-	 * @var array
-	 */
-	static private $admin_pages_for_js = array(
-		'post.php',
-		'post-new.php',
-		'comment.php',
-		'edit-comments.php',
-		'widgets.php'
-	);
+	This Wordpress plugin is released under a GNU General Public License. A complete version of this license
+	can be found here: http://www.gnu.org/licenses/gpl.txt
 
-	/**
-	 * Use filter 'addquicktag_post_types' for add custom post_types
-	 *
-	 * @var array
-	 */
-	static private $post_types_for_js = array( 'comment', 'edit-comments', 'widgets' );
+	This Wordpress plugin has been tested with Wordpress 2.0, 2.1 and Wordpress 2.3;
 
-	/**
-	 * @var string
-	 */
-	static private $plugin;
+	This Wordpress plugin is released "as is". Without any warranty. The authors cannot
+	be held responsible for any damage that this script might cause.
 
-	/**
-	 * Handler for the action 'init'. Instantiates this class.
-	 *
-	 * @since   2.0.0
-	 * @access  public
-	 * @return  \Add_Quicktag $instance
-	 */
-	public static function get_object() {
+*/
 
-		static $instance;
+// NO EDITING HERE!!!!! ////////////////////////////////////////////////////////////////
+if(function_exists('load_plugin_textdomain'))
+  load_plugin_textdomain('addquicktag','wp-content/plugins');
 
-		if ( NULL === $instance ) {
-			$instance = new self();
-		}
+function wpaq_install() {
+	global $wpdb;
 
-		return $instance;
+	if (!get_option('rmnlQuicktagSettings') != '') {
+		$name        = 'rmnlQuicktagSettings';
+		$value       = 'a:1:{s:7:"buttons";a:1:{i:0;a:3:{s:4:"text";s:7:"Example";s:5:"start";s:9:"<example>";s:3:"end";s:10:"</example>";}}}';
+		$description = '';
+		$autoload    = 'yes';
+		$wpdb->query("INSERT INTO $wpdb->options (option_name, option_value, option_description, autoload) VALUES ('$name', '$value', '$description', '$autoload')");
 	}
-
-	/**
-	 * Constructor, init the functions inside WP
-	 *
-	 * @since   2.0.0
-	 */
-	private function __construct() {
-
-		if ( ! is_admin() ) {
-			return;
-		}
-
-		// get string of plugin
-		self::$plugin = plugin_basename( __FILE__ );
-
-		// on uninstall remove capability from roles
-		register_uninstall_hook( __FILE__, array( 'Add_Quicktag', 'uninstall' ) );
-		// on deactivate delete all settings in database
-		// register_deactivation_hook( __FILE__, array('Add_Quicktag', 'uninstall' ) );
-
-		// load translation files
-		add_action( 'admin_init', array( $this, 'localize_plugin' ) );
-		// on init register post type for addquicktag and print js
-		add_action( 'init', array( $this, 'on_admin_init' ) );
-
-		add_filter( 'quicktags_settings', array( $this, 'remove_quicktags' ), 10, 1 );
-	}
-
-
-	/**
-	 * Include other files and print JS
-	 *
-	 * @since   07/16/2012
-	 * @return  void
-	 */
-	public function on_admin_init() {
-
-		if ( ! is_admin() ) {
-			return NULL;
-		}
-
-		// Include settings
-		require_once dirname( __FILE__ ) . DIRECTORY_SEPARATOR . 'inc/class-settings.php';
-		// Include solution for TinyMCE
-		require_once dirname( __FILE__ ) . DIRECTORY_SEPARATOR . 'inc/class-tinymce.php';
-
-		foreach ( $this->get_admin_pages_for_js() as $page ) {
-			add_action( 'admin_print_scripts-' . $page, array( $this, 'get_json' ) );
-			add_action( 'admin_print_scripts-' . $page, array( $this, 'admin_enqueue_scripts' ) );
-		}
-	}
-
-	/**
-	 * Remove quicktags
-	 *
-	 * @since   08/15/2013
-	 *
-	 * @param   array $qtags_init the Buttons
-	 *
-	 * @type    string   id
-	 * @type    array    buttons, default: 'strong,em,link,block,del,ins,img,ul,ol,li,code,more,close,fullscreen'
-	 * @return  array    $qtags_init  the Buttons
-	 */
-	public function remove_quicktags( $qtags_init ) {
-
-		// No core buttons, not necessary to filter
-		if ( empty( $qtags_init[ 'buttons' ] ) ) {
-			return $qtags_init;
-		}
-
-		if ( is_multisite() && is_plugin_active_for_network( self::$plugin ) ) {
-			$options = get_site_option( self::$option_string );
-		} else {
-			$options = get_option( self::$option_string );
-		}
-
-		// No settings, not necessary to filter
-		if ( empty( $options[ 'core_buttons' ] ) ) {
-			return $qtags_init;
-		}
-
-		// get current screen, post type
-		$screen = get_current_screen();
-
-		// Convert string to array from default core buttons
-		$buttons = explode( ',', $qtags_init[ 'buttons' ] );
-
-		// loop about the options to check for each post type
-		foreach ( (array) $options[ 'core_buttons' ] as $button => $post_type ) {
-
-			// if the post type is inside the settings array active, the remove qtags
-			if ( is_array( $post_type ) && array_key_exists( $screen->id, $post_type ) ) {
-
-				// If settings have key inside, then unset this button
-				if ( FALSE !== ( $key = array_search( $button, $buttons, TRUE ) ) ) {
-					unset( $buttons[ $key ] );
-				}
-			}
-		}
-
-		// Convert new buttons array back into a comma-separated string
-		$qtags_init[ 'buttons' ] = implode( ',', $buttons );
-		$qtags_init[ 'buttons' ] = apply_filters( 'addquicktag_remove_buttons', $qtags_init[ 'buttons' ] );
-
-		return $qtags_init;
-	}
-
-	/**
-	 * Uninstall data in options table, if the plugin was uninstall via backend
-	 *
-	 * @since   2.0.0
-	 * @return  void
-	 */
-	public function uninstall() {
-
-		delete_site_option( self::$option_string );
-	}
-
-	/**
-	 * Print json data in head
-	 *
-	 * @since   2.0.0
-	 * @return  void
-	 */
-	public function get_json() {
-		global $current_screen;
-
-		if ( isset( $current_screen->id ) &&
-		     ! in_array(
-						     $current_screen->id,
-						     $this->get_post_types_for_js(),
-						     TRUE
-					     )
-		) {
-			return NULL;
-		}
-
-		if ( is_multisite() && is_plugin_active_for_network( $this ->get_plugin_string() ) ) {
-			$options = get_site_option( self::$option_string );
-		} else {
-			$options = get_option( self::$option_string );
-		}
-
-		if ( empty( $options[ 'buttons' ] ) ) {
-			$options[ 'buttons' ] = '';
-		}
-
-		// allow change or enhance buttons array
-		$options[ 'buttons' ] = apply_filters( 'addquicktag_buttons', $options[ 'buttons' ] );
-		// hook for filter options
-		$options = apply_filters( 'addquicktag_options', $options );
-
-		if ( ! $options ) {
-			return NULL;
-		}
-
-		if ( 1 < count( $options[ 'buttons' ] ) ) {
-			// sort array by order value
-			$tmp = array();
-			foreach ( (array) $options[ 'buttons' ] as $order ) {
-				if ( isset( $order[ 'order' ] ) ) {
-					$tmp[ ] = $order[ 'order' ];
-				} else {
-					$tmp[ ] = 0;
-				}
-			}
-			array_multisort( $tmp, SORT_ASC, $options[ 'buttons' ] );
-		}
-
-		?>
-		<script type="text/javascript">
-			var addquicktag_tags = <?php echo json_encode( $options ); ?>,
-				addquicktag_post_type = <?php echo json_encode( $current_screen->id ); ?>,
-				addquicktag_pt_for_js = <?php echo json_encode( $this->get_post_types_for_js() ); ?>;
-		</script>
-	<?php
-	}
-
-	/**
-	 * Enqueue Scripts for plugin
-	 *
-	 * @internal param string $where
-	 *
-	 * @since    2.0.0
-	 * @access   public
-	 * @return  void
-	 */
-	public function admin_enqueue_scripts() {
-
-		global $current_screen;
-
-		if ( isset( $current_screen->id ) &&
-		     ! in_array(
-						     $current_screen->id,
-						     $this->get_post_types_for_js(),
-						     TRUE
-					     )
-		) {
-			return NULL;
-		}
-
-		$suffix = defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ? '.dev' : '';
-
-		if ( version_compare( $GLOBALS[ 'wp_version' ], '3.3alpha', '>=' ) ) {
-			wp_enqueue_script(
-				$this->get_textdomain() . '_script',
-				plugins_url( '/js/add-quicktags' . $suffix . '.js', __FILE__ ),
-				array( 'jquery', 'quicktags' ),
-				'',
-				TRUE
-			);
-			// Load only for WPs, there version is smaller then 3.2
-		} else {
-			wp_enqueue_script(
-				$this->get_textdomain() . '_script',
-				plugins_url( '/js/add-quicktags_32' . $suffix . '.js', __FILE__ ),
-				array( 'jquery', 'quicktags' ),
-				'',
-				TRUE
-			);
-		}
-		// Alternative to JSON function
-		// wp_localize_script( self :: get_textdomain() . '_script', 'addquicktag_tags', get_option( self :: $option_string ) );
-	}
-
-	/**
-	 * Localize_plugin function.
-	 *
-	 * @uses    load_plugin_textdomain, plugin_basename
-	 * @access  public
-	 * @since   2.0.0
-	 * @return  void
-	 */
-	public function localize_plugin() {
-
-		load_plugin_textdomain( $this->get_textdomain(), FALSE, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
-	}
-
-	/**
-	 * return plugin comment data
-	 *
-	 * @since  2.0.0
-	 * @access public
-	 *
-	 * @param  $value string, default = 'TextDomain'
-	 *                Name, PluginURI, Version, Description, Author, AuthorURI, TextDomain, DomainPath, Network, Title
-	 *
-	 * @return string
-	 */
-	public function get_plugin_data( $value = 'TextDomain' ) {
-
-		static $plugin_data = array();
-
-		// fetch the data just once.
-		if ( isset( $plugin_data[ $value ] ) ) {
-			return $plugin_data[ $value ];
-		}
-
-		if ( ! function_exists( 'get_plugin_data' ) ) {
-			require_once( ABSPATH . '/wp-admin/includes/plugin.php' );
-		}
-
-		$plugin_data = get_plugin_data( __FILE__ );
-
-		return empty( $plugin_data[ $value ] ) ? '' : $plugin_data[ $value ];
-	}
-
-	/**
-	 * Return string of plugin
-	 *
-	 * @since   2.0.0
-	 * @return  string
-	 */
-	public function get_plugin_string() {
-
-		return self::$plugin;
-	}
-
-	/**
-	 * Get Post types with UI to use optional the quicktags
-	 *
-	 * @since   08/1/2013
-	 * @return  array
-	 */
-	private function get_post_types() {
-
-		// list only post types, there was used in UI
-		$args       = array( 'show_ui' => TRUE );
-		$post_types = get_post_types( $args, 'names' );
-		// simplify the array
-		$post_types = array_values( $post_types );
-		// merge with strings from var
-		$post_types = array_merge( $post_types, self::$post_types_for_js );
-
-		return $post_types;
-	}
-
-	/**
-	 * Return allowed post types for include scripts
-	 *
-	 * @since   2.1.1
-	 * @access  public
-	 * @return  array
-	 */
-	public function get_post_types_for_js() {
-
-		return apply_filters( 'addquicktag_post_types', $this->get_post_types() );
-	}
-
-	/**
-	 * Return allowed post types for include scripts
-	 *
-	 * @since   2.1.1
-	 * @access  public
-	 * @return  array
-	 */
-	public function get_admin_pages_for_js() {
-
-		return apply_filters( 'addquicktag_pages', self::$admin_pages_for_js );
-	}
-
-	/**
-	 * Return textdomain string
-	 *
-	 * @since   2.0.0
-	 * @access  public
-	 * @return  string
-	 */
-	public function get_textdomain() {
-
-		return $this->get_plugin_data( 'TextDomain' );
-	}
-
-	/**
-	 * Return string for options
-	 *
-	 * @since   2.0.0
-	 * @return  string
-	 */
-	public function get_option_string() {
-
-		return self::$option_string;
-	}
-
-
-} // end class
-
-if ( function_exists( 'add_action' ) && class_exists( 'Add_Quicktag' ) ) {
-	add_action( 'plugins_loaded', array( 'Add_Quicktag', 'get_object' ) );
-} else {
-	header( 'Status: 403 Forbidden' );
-	header( 'HTTP/1.1 403 Forbidden' );
-	exit();
+	
+	return;
 }
+
+if (function_exists('add_action')) {
+	add_action('admin_menu', 'wpaq_admin_menu');
+	
+	if (strpos($_SERVER['REQUEST_URI'], 'addquicktag.php')) {
+		add_action('init', 'wpaq_install');
+	}
+}
+
+function wpaq_admin_menu(){
+	add_options_page('WP-Quicktag - Add Quicktags', 'Add Quicktags', 9, basename(__FILE__), 'wpaq_options_page');
+}
+
+function wpaq_options_page(){
+	global $wpdb;
+	$wpaq_document_root = $_SERVER['DOCUMENT_ROOT'] . $_SERVER['REQUEST_URI'];
+	$wpaq_document_root = str_replace("/wp-admin/options-general.php?page=addquicktag.php", "/wp-content", $wpaq_document_root);
+
+	$wpaq_link    = $_SERVER['REQUEST_URI'];
+	$wpaq_link    = str_replace("\\", "/", $wpaq_link);
+	
+	if ($_POST['wpaq']){
+		$buttons = array();
+		for ($i = 0; $i < count($_POST['wpaq']['buttons']); $i++){
+			$b = $_POST['wpaq']['buttons'][$i];
+			if ($b['text'] != '' && $b['start'] != ''){
+				$b['text'] = htmlentities($b['text']);
+				$b['start'] = stripslashes($b['start']);
+				$b['end'] = stripslashes($b['end']);
+				$buttons[] = $b;
+			}
+		}
+		$_POST['wpaq']['buttons'] = $buttons;
+		update_option('rmnlQuicktagSettings', $_POST['wpaq']);
+		$message = '<div class="updated"><p><strong>' . __('Options saved.', 'addquicktag') . '</strong></p></div>';
+	}
+	
+	// Export in sql-file
+	if (($_POST['action'] == 'export')) {
+		if (file_exists(ABSPATH . '/wp-content/wpaq_export.wpaq')) {
+			$message_export = '<div class="error"><p><strong>' . __('wpaq_export.wpaq is exist!', 'addquicktag') . '</strong></p></div>';
+		} else {
+			$wpdb->query("SELECT option_value INTO OUTFILE '" . $wpaq_document_root . "/wpaq_export.wpaq' FROM $wpdb->options WHERE option_name = 'rmnlQuicktagSettings'");
+			$message_export = '<div class="updated"><p><strong>' . __('AddQuicktag options saved!', 'addquicktag') . '</strong><br />';
+			$message_export.= __('Saved in: ', 'addquicktag') . $wpaq_document_root . '/wpaq_export.wpaq';
+			$message_export.= '</p></div>';
+		}
+	}
+
+	// Import the sql-file
+	if (($_POST['action'] == 'import')) {
+		$message_export = '<div class="updated"><p><strong>';
+
+		// check file extension sql
+		$str_file_name = $_FILES['datei']['name'];
+		$str_file_ext = explode(".", $str_file_name);
+
+		if ($str_file_ext[1] != 'wpaq') {
+			$message_export.= __('Invalid file extension!', 'addquicktag');
+		} else {
+	    // path for file
+	    $wpaq_document_root = str_replace("/wp-admin/options-general.php?page=addquicktag.php", "/wp-content/", $wpaq_document_root);
+	    $str_ziel = $wpaq_document_root . $_FILES['datei']['name'];
+	    // transfer
+	    move_uploaded_file($_FILES['datei']['tmp_name'], $str_ziel);
+	    // 	access authorisation
+	    chmod($str_ziel, 0644);
+			
+			// SQL import
+			ini_set('default_socket_timeout', 120);  
+			$import_file = file_get_contents($str_ziel);
+			$wpdb->query("UPDATE $wpdb->options SET `option_value` = '$import_file' WHERE `option_name` = 'rmnlQuicktagSettings'");
+			unlink($str_ziel);
+			$message_export.= __('AddQuicktag options imported!', 'addquicktag');
+		}
+		$message_export.= '</strong></p></div>';
+	}
+	
+	$string1 = __('Adding or deleting Quicktag-buttons', 'addquicktag');
+	$string2 = __('Fill in the fields below to add or edit the quicktags. Fields with * are compulsary. To delete a tag simply empty all fields.', 'addquicktag');
+	$field1  = __('Buttonstring*', 'addquicktag');
+	$field2  = __('Start tag(s)*', 'addquicktag');
+	$field3  = __('End tag(s)', 'addquicktag');
+	$button1 = __('Update Options &raquo;', 'addquicktag');
+
+	// Export strings
+	$button2 = __('Export &raquo;', 'addquicktag');
+	$export1 = __('Export Quicktag-buttons options', 'addquicktag');
+	$export2 = __('You can save a wpaq-File with your options in <em>/wp-content/wpaq_export.wpaq</em>', 'addquicktag');
+
+	// Import strings
+	$button3 = __('Upload file and import &raquo;', 'addquicktag');
+	$import1 = __('Import Quicktag-buttons options', 'addquicktag');
+	$import2 = __('Choose a AddQuicktag (<em>wpaq</em>) file to upload, then click Upload file and import.', 'addquicktag');
+	$import3 = __('Choose a file from your computer: ', 'addquicktag');
+
+	// Info
+	$info1   = __('Further information: Visit the <a href=\'http://bueltge.de/wp-addquicktags-de-plugin/120\'>plugin homepage</a> for further information or to grab the latest version of this plugin.', 'addquicktag');
+	$info2   = __('You want to thank me? Visit my <a href=\'http://bueltge.de/wunschliste/\'>wishlist</a>.', 'addquicktag');
+
+	$o       = get_option('rmnlQuicktagSettings');
+	
+	echo <<<EOT
+	<div class="wrap">
+		<h2>WP-Quicktag Management</h2>
+		{$message}
+		{$message_export}
+		<form name="form1" method="post" action="options-general.php?page=addquicktag.php">
+			<fieldset class="options">
+				<legend>{$string1}</legend>
+				<p>{$string2}</p>
+				<table width="100%" cellspacing="2" cellpadding="5" class="editform">
+					<tr>
+						<th style="text-align: center;">{$field1}</th>
+						<th style="text-align: center;">{$field2}</th>
+						<th style="text-align: center;">{$field3}</th>
+					</tr>
+EOT;
+		for ($i = 0; $i < count($o['buttons']); $i++){
+			$b = $o['buttons'][$i];
+			$nr = $i + 1;
+			echo <<<EOT
+					<tr valign="top" style="text-align: center;">
+						<td><input type="text" name="wpaq[buttons][{$i}][text]" value="{$b['text']}" style="width: 95%;" /></td>
+						<td><textarea name="wpaq[buttons][{$i}][start]" rows="2" cols="25" style="width: 95%;">{$b['start']}</textarea></td>
+						<td><textarea name="wpaq[buttons][{$i}][end]" rows="2" cols="25" style="width: 95%;">{$b['end']}</textarea></td>
+					</tr>
+EOT;
+		}
+		echo <<<EOT
+					<tr valign="top" style="text-align: center;">
+						<td><input type="text" name="wpaq[buttons][{$i}][text]" value="" style="width: 95%;" /></td>
+						<td><textarea name="wpaq[buttons][{$i}][start]" rows="2" cols="25" style="width: 95%;"></textarea></td>
+						<td><textarea name="wpaq[buttons][{$i}][end]" rows="2" cols="25" style="width: 95%;"></textarea></td>
+					</tr>
+				</table>
+			</fieldset>
+			<p class="submit">
+				<input type="submit" name="Submit" value="{$button1}" />
+			</p>
+			</form>
+			<form  name="form2" method="post" action="options-general.php?page=addquicktag.php">
+				<fieldset class="options">
+					<legend>{$export1}</legend>
+					<p>{$export2}</p>
+					<p class="submit">
+						<input type="submit" name="Submit_export" value="{$button2}" />
+						<input type="hidden" name="action" value="export" />
+					</p>
+				</fieldset>
+			</form>
+
+			<form  name="form3" enctype="multipart/form-data" method="post" action="options-general.php?page=addquicktag.php">
+				<fieldset class="options">
+					<legend>{$import1}</legend>
+					<p>{$import2}</p>
+					<p>
+						<label for="datei_id">{$import3}</label>
+						<input name="datei" id="datei_id" type="file" />
+					</p>
+					<p class="submit">
+						<input type="submit" name="Submit_import" value="{$button3}" />
+						<input type="hidden" name="action" value="import" />
+					</p>
+				</fieldset>
+			</form>
+			<hr />
+			<p><small>{$info1}<br />&copy; Copyright 2007 <a href="http://bueltge.de">Frank B&uuml;ltge</a> | {$info2}</small></p>
+		</div>
+EOT;
+} //End function wpaq_options_page
+
+if (strpos($_SERVER['REQUEST_URI'], 'post.php') || strpos($_SERVER['REQUEST_URI'], 'post-new.php') || strpos($_SERVER['REQUEST_URI'], 'page-new.php') || strpos($_SERVER['REQUEST_URI'], 'page.php')) {
+	add_action('admin_footer', 'wpaq_addsome');
+
+	function wpaq_addsome(){
+		$o = get_option('rmnlQuicktagSettings');
+		if(count($o['buttons']) > 0){
+			echo <<<EOT
+				<script type="text/javascript">
+					<!--
+					if(wpaqToolbar = document.getElementById("ed_toolbar")){
+						var wpaqNr, wpaqBut, wpaqStart, wpaqEnd;
+EOT;
+						for ($i = 0; $i < count($o['buttons']); $i++){
+							$b = $o['buttons'][$i];
+							$start = preg_replace('![\n\r]+!', "\\n", $b['start']);
+							$start = str_replace("'", "\'", $start);
+							$end = preg_replace('![\n\r]+!', "\\n", $b['end']);
+							$end = str_replace("'", "\'", $end);
+							echo <<<EOT
+									wpaqStart = '{$start}';
+									wpaqEnd = '{$end}';
+									wpaqNr = edButtons.length;
+									edButtons[wpaqNr] = new edButton('ed_wpaq{$i}','{$b['txt']}',wpaqStart, wpaqEnd,'');
+									var wpaqBut = wpaqToolbar.lastChild;
+									while (wpaqBut.nodeType != 1){
+										wpaqBut = wpaqBut.previousSibling;
+									}
+									wpaqBut = wpaqBut.cloneNode(true);
+									wpaqToolbar.appendChild(wpaqBut);
+									wpaqBut.value = '{$b['text']}';
+									wpaqBut.title = wpaqNr;
+									wpaqBut.onclick = function () {edInsertTag(edCanvas, parseInt(this.title));}
+									wpaqBut.id = "ed_wpaq{$i}";
+EOT;
+						}
+				echo <<<EOT
+					}
+
+					//-->
+				</script>
+EOT;
+		}
+	} //End wpaq_addsome
+} // End if
+
+?>
