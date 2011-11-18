@@ -3,12 +3,16 @@ Contributors: Bueltge
 Donate link: http://bueltge.de/wunschliste/
 Tags: quicktag, editor
 Requires at least: 1.5
-Tested up to: 3.1
-Stable tag: 1.6.3
+Tested up to: 3.2.1
+Stable tag: 1.6.5
 
 This plugin make it easy, Quicktags add to the editor. It is possible to ex- and import your Quicktags.
 
 == Description ==
+
+_This plugin dont work with WP 3.3; please test the new [version 2.0.0](http://wordpress.org/extend/plugins/addquicktag/download/); if you test WP 3.3 and give me feedback. I have write a new plugin, form the first line with same functions and also use the same database entries and work with the data of older version of this pluign._
+= THANKS =
+
 This plugin make it easy, Quicktags add to the editor. It is possible to ex- and import your Quicktags.
 
 WP-AddQuicktag for WordPress is in originally by [Roel Meurders](http://roel.meurders.nl/ "Roel Meurders"). AddQuicktag is an newer version with more functions and worked in WP 2.1 and higher.
@@ -38,7 +42,7 @@ See on [the official website](http://bueltge.de/wp-addquicktags-de-plugin/120 "A
 == Other Notes ==
 = Acknowledgements =
 * Thanks to Yuuich on [www.u-1.net](http://www.u-1.net/ "Yuuich") for translate the plugin in japanese, Neil on [www.wmfield.idv.tw](http://www.wmfield.idv.tw/ "Yuuich") for translate the plugin in chinese, [Jean-Michel MEYER](http://www.li-an.fr/blog "Jean-Michel MEYER") for translate in french, italien translation by [Gianni Diurno](http://gidibao.net/ "Gianni Diurno"), Josef Klimosz on [http://blog.rudice.cz/](http://blog.rudice.cz/ "Josef Klimosz") for the czech language file, [Lagg3r](lagg3r.com.ar "Lagg3r") for spanish translation and Michal Maciejewski for polish translation.
-* Thanks to [Fat Cow](http://www.fatcow.com/ "Fat Cow") for the belarussian language files.
+* Thanks to Fat Cow for the belarussian language files.
 
 = Licence =
 Good news, this plugin is free for everyone! Since it's released under the GPL, you can use it free of charge on your personal or commercial blog. But if you enjoy this plugin, you can thank me and leave a [small donation](http://bueltge.de/wunschliste/ "Wishliste and Donate") for the time I've spent writing and supporting this plugin. And I really don't want to know how many hours of my life this plugin has already eaten ;)
@@ -56,10 +60,14 @@ Please visit [the official website](http://bueltge.de/wp-addquicktags-de-plugin/
 
 
 == Changelog ==
+= v1.6.5 (02/02/2011) =
+* changes for admin-hints
+* kill php warnings on debug-mode
+
 = v1.6.4 (12/22/2010) =
 * small changes for depreaced WP functions
 
 = v1.6.3 (16/06/2009) =
-* Add belarussian language file, thanks to [Fat Cow](http://www.fatcow.com/ "Fat Cow")
+* Add belarussian language file, thanks to Fat Cow
 
 Please see the older changes on version on the [the official website](http://bueltge.de/wp-addquicktags-de-plugin/120/#historie "AddQuicktag")!
