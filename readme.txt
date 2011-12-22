@@ -2,22 +2,16 @@
 Contributors: Bueltge
 Donate link: https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=6069955
 Tags: quicktag, editor, tinymce, add buttons, button, buttons, visual editor
-Requires at least: 3.3
+Requires at least: 3.0
 Tested up to: 3.3
-Stable tag: 2.0.1
+Stable tag: 2.0.2
 
-This plugin make it easy, Quicktags add to the editor. It is possible to ex- and import your Quicktags.
+This plugin make it easy, Quicktags add to the html - and visual-editor.
 
 == Description ==
-This plugin make it easy, Quicktags add to the editor. It is possible to ex- and import your Quicktags.
+This plugin make it easy, Quicktags add to the html - and visual-editor.. It is possible to ex- and import your Quicktags.
 
-WP-AddQuicktag for WordPress is in originally by [Roel Meurders](http://roel.meurders.nl/ "Roel Meurders"). AddQuicktag is an newer version, completly rewrite with version 2.0.0 and more functionalities.
-
-Requires WordPress 3.0 and PHP 5.
-
-**Version before WordPress smaller 3.0**
-
-If you will use this plugin with an older version of WordPress, please use an older version of this plugin, smaller version 2.0.0 - you find it in the [repo](http://wordpress.org/extend/plugins/addquicktag/download/). But i will not support this version. The version 2.0.0 and higher was rewrite with all new posibilties of the WordPress Core.
+WP-AddQuicktag for WordPress is in originally by [Roel Meurders](http://roel.meurders.nl/ "Roel Meurders"). The versions of the Repo to AddQuicktag are newer versions, completly rewrite with version 2.0.0 and more functionalities.
 
 **More Plugins**
 
@@ -29,12 +23,18 @@ You may also be interested in WordPress tips and tricks at [WP Engineer](http://
 
 
 == Installation ==
+= Requirements =
+* WordPress version 3.0 and later (tested at 3.3 and 3.2.1)
+
+= Installation =
 1. Unpack the download-package
 1. Upload the files to the `/wp-content/plugins/` directory
-1. Activate the plugin through the 'Plugins' menu in WordPress
+1. Activate the plugin through the 'Plugins' menu in WordPress or for the Network, if you will use in Multisite for all Sites
 1. Got to 'Settings' menu and configure the plugin
 
-See also [the official website](http://bueltge.de/wp-addquicktags-de-plugin/120 "AddQuicktag").
+**Version before WordPress smaller 3.0**
+
+If you will use this plugin with an older version of WordPress, please use an older version of this plugin, smaller version 2.0.0 - you find it in the [repo](http://wordpress.org/extend/plugins/addquicktag/download/). But i will not support this version. The version 2.0.0 and higher was rewrite with all new posibilties of the WordPress Core.
 
 
 == Screenshots ==
@@ -48,14 +48,8 @@ See also [the official website](http://bueltge.de/wp-addquicktags-de-plugin/120 
 = Acknowledgements =
 **Thanks to**
 
-* Yuuich on [www.u-1.net](http://www.u-1.net/ "Yuuich") for translate the plugin in japanese
-* Neil on [www.wmfield.idv.tw](http://www.wmfield.idv.tw/ "Yuuich") for translate the plugin in chinese
-* [Jean-Michel MEYER](http://www.li-an.fr/blog "Jean-Michel MEYER") for translate in french
-* [Gianni Diurno](http://gidibao.net/ "Gianni Diurno") for italien translation
-* Josef Klimosz on [http://blog.rudice.cz/](http://blog.rudice.cz/ "Josef Klimosz") for the czech language files
-* [Lagg3r](lagg3r.com.ar "Lagg3r") for spanish translation
-* Michal Maciejewski for polish translation
-* Fat Cow for the belarussian language files
+* German Translation by [myself](http://bueltge.de) ;)
+* French translation by [Jean-Michel MEYER](http://www.li-an.fr/blog)
 
 = Licence =
 Good news, this plugin is free for everyone! Since it's released under the GPL, you can use it free of charge on your personal or commercial blog. But if you enjoy this plugin, you can thank me and leave a [small donation](https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=6069955 "Paypal Donate link") for the time I've spent writing and supporting this plugin. And I really don't want to know how many hours of my life this plugin has already eaten ;)
@@ -65,6 +59,9 @@ The plugin comes with various translations, please refer to the [WordPress Codex
 
 
 == Changelog ==
+= 2.0.2 =
+* change hook for include styles and scriptes for compatibility in WP 3.4
+
 = 2.0.1 =
 * Bugfix on JS for WP smaller 3.3; use quickbuttons clean on html-editor with core-buttons
 
