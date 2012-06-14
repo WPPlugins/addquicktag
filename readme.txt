@@ -3,8 +3,8 @@ Contributors: Bueltge
 Donate link: https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=6069955
 Tags: quicktag, editor, tinymce, add buttons, button, buttons, visual editor
 Requires at least: 3.0
-Tested up to: 3.4-beta3
-Stable tag: 2.0.3
+Tested up to: 3.3
+Stable tag: 2.0.4
 
 This plugin make it easy, Quicktags add to the html - and visual-editor.
 
@@ -65,10 +65,9 @@ If you will use this plugin with an older version of WordPress, please use an ol
 = Acknowledgements =
 **Thanks to**
 
-* German translation by [myself](http://bueltge.de) ;)
-* French translation by [Jean-Michel MEYER (dit Li-An)](http://www.li-an.fr/blog)
-* Russion translation by Flector
-* Lithuanian translation files by [Vincent G](http://www.host1plus.com)
+* German Translation by [myself](http://bueltge.de) ;)
+* French translation by [Jean-Michel MEYER](http://www.li-an.fr/blog)
+* Japanese translation by [Yuuichi](http://www.u-1.net/2011/12/29/2498/)
 
 = Licence =
 Good news, this plugin is free for everyone! Since it's released under the GPL, you can use it free of charge on your personal or commercial blog. But if you enjoy this plugin, you can thank me and leave a [small donation](https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=6069955 "Paypal Donate link") for the time I've spent writing and supporting this plugin. And I really don't want to know how many hours of my life this plugin has already eaten ;)
@@ -78,6 +77,10 @@ The plugin comes with various translations, please refer to the [WordPress Codex
 
 
 == Changelog ==
+= 2.0.4 =
+* Add fix for use older settings from previous versions
+* Unicode fix for upload XML file
+
 = 2.0.3 =
 * Add Filter 'addquicktag_post_types' for use the plugin also on custom post types
 * Update readme and add an example for this filter; also an Gist for use faster
