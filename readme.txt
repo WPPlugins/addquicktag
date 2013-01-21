@@ -1,10 +1,10 @@
 === AddQuicktag ===
-Contributors: Bueltge
+Contributors: Bueltge, inpsyde
 Donate link: https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=6069955
 Tags: quicktag, editor, tinymce, add buttons, button, buttons, visual editor
 Requires at least: 3.0
-Tested up to: 3.5-Alpha
-Stable tag: 2.2.0
+Tested up to: 3.6-Alpha
+Stable tag: 2.2.1
 
 This plugin make it easy, Quicktags add to the html - and visual-editor.
 
@@ -52,12 +52,9 @@ If you need the functionality, that the Quicktags of this plugin works on the Qu
 = Bugs, technical hints or contribute =
 Please give me feedback, contribute and file technical bugs on [GitHub Repo](https://github.com/bueltge/AddQuicktag).
 
-= More Plugins =
-Please see also my [Premium Plugins](http://wpplugins.com/author/malo.conny/). Maybe you find an solution for your requirement.
+**Made by [Inpsyde](http://inpsyde.com) &middot; We love WordPress**
 
-= Interested in WordPress tips and tricks =
-You may also be interested in WordPress tips and tricks at [WP Engineer](http://wpengineer.com/) or for german people [bueltge.de](http://bueltge.de/) 
-
+Have a look at the premium plugins in our [market](http://marketpress.com).
 
 == Installation ==
 = Requirements =
@@ -88,6 +85,7 @@ If you will use this plugin with an older version of WordPress, please use an ol
 * German Translation by [myself](http://bueltge.de) ;)
 * French translation by [Jean-Michel MEYER](http://www.li-an.fr/blog)
 * Japanese translation by [Yuuichi](http://www.u-1.net/2011/12/29/2498/)
+* Slovak translation by [Branco](http://webhostinggeeks.com/user-reviews/)
 
 = Licence =
 Good news, this plugin is free for everyone! Since it's released under the GPL, you can use it free of charge on your personal or commercial blog. But if you enjoy this plugin, you can thank me and leave a [small donation](https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=6069955 "Paypal Donate link") for the time I've spent writing and supporting this plugin. And I really don't want to know how many hours of my life this plugin has already eaten ;)
@@ -97,6 +95,10 @@ The plugin comes with various translations, please refer to the [WordPress Codex
 
 
 == Changelog ==
+= 2.2.1 =
+* Fix for im/export
+* Add toggle checkboxes for each type
+
 = 2.2.0 =
 * Add checkboxes for different post type, use also filter for custom post type
 * Change script on HTML editor, only include buttons, there have an active checkbox on options for his post type
