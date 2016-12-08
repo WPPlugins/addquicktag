@@ -3,13 +3,13 @@
  *
  * @package  AddQuicktag Plugin
  * @author   Frank Bueltge <frank@bueltge.de>
- * @version  06/19/2014
+ * @version  12/19/2014
  * @since    2.0.0
  */
 
 jQuery(document).ready(function ($) {
 
-	if (typeof addquicktag_tags == 'undefined')
+	if ( typeof addquicktag_tags == 'undefined' )
 		return;
 
 	if (typeof addquicktag_post_type == 'undefined')
@@ -21,6 +21,21 @@ jQuery(document).ready(function ($) {
 	var tags = addquicktag_tags['buttons'];
 	if (typeof tags == 'undefined')
 		return;
+
+	function html_entity_decode( str ) {
+		/*Firefox (and IE if the string contains no elements surrounded by angle brackets )*/
+		try{
+			var ta=document.createElement("textarea");
+			ta.innerHTML=str;
+			return ta.value;
+		}catch(e){};
+		/*Internet Explorer*/
+		try{
+			var d=document.createElement("div");
+			d.innerHTML=str.replace(/</g,"&lt;").replace(/>/g,"&gt;");
+			if(typeof d.innerText!="undefined")return d.innerText;/*Sadly this strips tags as well*/
+		}catch(e){}
+	}
 
 	// window for input; currently not in use; maybe later
 	function qt_callback_input_window(e, c, ed) {
@@ -67,66 +82,16 @@ jQuery(document).ready(function ($) {
 				 * @param instance string optional Limit the button to a specific instance of Quicktags, add to all instances if not present.
 				 */
 				QTags.addButton(
-					tags[i].text.toLowerCase(),
+					html_entity_decode( tags[i].text ).replace( /"|\\/gi, "" ).toLowerCase(),
 					tags[i].text,
 					tags[i].start,
 					tags[i].end,
 					tags[i].access,
-					tags[i].title
+					tags[i].title.replace( /"|\\/gi, "" )
 				);
 
-				// Check the Code buttons, if inside the json
-				var code_buttons = addquicktag_tags['code_buttons'];
-
-				// Vallback, if WP core don't set the var
-				if ( typeof typenow == 'undefined' )
-					typenow = '';
-
-
-				// if the htmlentities settings is active for each post type (var typenow from WP core)
-				if ( code_buttons.htmlentities[typenow] === 1 ) {
-					/**
-					 * ideas for code buttons and optional window with input possibility
-					 *
-					 * @see @see http://bililite.com/blog/2012/08/20/custom-buttons-in-the-wordpress-html-editor/
-					 */
-					QTags.addButton('toHTML', 'HTML Entities', function (el, canvas) {
-						QTags.insertContent(
-							get_selected_text(canvas).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-						);
-					}, 'Encode HTML Entities');
-
-					QTags.addButton('fromHTML', 'Decode HTML', function (el, canvas) {
-						QTags.insertContent(
-							get_selected_text(canvas).replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
-						);
-					}, 'Decode HTML Entities');
-				}
-
-				// if the pre settings is active for each post type (var typenow from WP core)
-				if ( code_buttons.pre[typenow] === 1 ) {
-					var code_languages = ['html', 'javascript', 'css', 'bash', 'php', 'vb'];
-					// Insert before the code button
-					edButtons[109] = {
-						html: function (id_prefix) {
-							return '<select id="' + id_prefix + 'code_language" class="language-select">' +
-							'<option>blank</option>' + // include a blank option
-							'<option>' + code_languages.join('</option><option>') + '</option>' +
-							'</select>';
-						}
-					};
-					$('body').on('change', 'select.language-select', function () {
-						var lang = $(this).val();
-						// 110 is the code qt-tag from core, wp-includes/js/quicktags.js
-						edButtons[110].tagStart = lang ? '<code class="language-' + lang + '">' : '<code>';
-					});
-
-					// Add pre button for preformatted text
-					QTags.addButton('qt_pre', 'pre', '<pre>', '</pre>', '', 'Preformatted text', '108');
-				}
-
 				/**
-				 * @TODO New idea for multible edit windows
+				 * @TODO New idea for multiple edit windows
 				 // for edit window
 				 QTags.addButton(
 				 tags[i].text.toLowerCase(),
@@ -141,5 +106,67 @@ jQuery(document).ready(function ($) {
 		}
 
 	} // end check post type
+
+	// Check the Code buttons, if inside the json
+	var code_buttons = addquicktag_tags['code_buttons'];
+
+	// Fallback, if WP core don't set the var
+	if ( typeof typenow == 'undefined' )
+		typenow = '';
+
+	// IF no code buttons was active
+	if ( typeof code_buttons == 'undefined' )
+		return;
+
+	// Fallback for no htmlentities settings
+	if ( typeof code_buttons.htmlentities == 'undefined' )
+		code_buttons.htmlentities = 0;
+
+	// Fallback for no pre settings
+	if ( typeof code_buttons.pre == 'undefined' )
+		code_buttons.pre = 0;
+
+	// if the htmlentities settings is active for each post type (var typenow from WP core)
+	if ( code_buttons.htmlentities[typenow] === 1 ) {
+		/**
+		 * ideas for code buttons and optional window with input possibility
+		 *
+		 * @see @see http://bililite.com/blog/2012/08/20/custom-buttons-in-the-wordpress-html-editor/
+		 */
+		QTags.addButton('toHTML', 'HTML Entities', function (el, canvas) {
+			QTags.insertContent(
+				get_selected_text(canvas).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+			);
+		}, 'Encode HTML Entities');
+
+		QTags.addButton('fromHTML', 'Decode HTML', function (el, canvas) {
+			QTags.insertContent(
+				get_selected_text(canvas).replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+			);
+		}, 'Decode HTML Entities');
+	}
+
+	// if the pre settings is active for each post type (var typenow from WP core)
+	if ( code_buttons.pre[typenow] === 1 ) {
+		var code_languages = ['html', 'javascript', 'css', 'bash', 'php', 'vb'];
+		// Insert before the code button
+		edButtons[109] = {
+			html: function (id_prefix) {
+				return '<select id="' + id_prefix + 'code_language" class="language-select">' +
+				'<option>blank</option>' + // include a blank option
+				'<option>' + code_languages.join('</option><option>') + '</option>' +
+				'</select>';
+			}
+		};
+		$('body').on('change', 'select.language-select', function () {
+			var lang = $(this).val();
+			// 110 is the code qt-tag from core, wp-includes/js/quicktags.js
+			edButtons[110].tagStart = lang ? '<code class="language-' + lang + '">' : '<code>';
+		});
+
+		// Add pre button for preformatted text
+		QTags.addButton('qt_pre', 'pre', '<pre>', '</pre>', '', 'Preformatted text', '108');
+	}
+
 
 });
