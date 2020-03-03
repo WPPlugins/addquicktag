@@ -3,8 +3,8 @@ Contributors: Bueltge, inpsyde
 Donate link: https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=6069955
 Tags: quicktag, editor, tinymce, add buttons, button, buttons, visual editor
 Requires at least: 3.0
-Tested up to: 4.9
-Stable tag: 2.5.2
+Tested up to: 5
+Stable tag: 2.5.3
 
 This plugin makes it easy to add Quicktags to the html - and visual-editor.
 
@@ -125,11 +125,20 @@ The following example adds buttons. The params inside the array are the same as 
 	}
 	endif;
 
+= Crafted by Inpsyde =
+The team at [Inpsyde](https://inpsyde.com) is engineering the Web since 2006.
+
+Our plugin [MultilingualPress 3 (MLP3)](https://multilingualpress.org) enables multilingual websites without any performance loss! Especially professional WordPress users are convinced!
+
+Are you protected against a total loss of your data? Our plugin [BackWPup](https://backwpup.com) saves all your data reliably so that you can sleep well again.
 
 = License =
 Good news, this plugin is free for everyone! Since it's released under the GPL, you can use it free of charge on your personal or commercial blog. But if you enjoy this plugin, you may consider to thank me and leave a [positive review](https://wordpress.org/support/plugin/addquicktag/reviews/#new-post) for the time I've spent writing and supporting this plugin. And I really don't want to know how many hours of my life this plugin has already eaten ;)
 
 == Changelog ==
+= 2.5.3 (2018-11-06) =
+* Fix error warning in edit mode without button settings.
+
 = 2.5.2 (2017-11-16) =
 * Fixed several code strict style issues.
 * Fixed javascript topics to write more strict.
